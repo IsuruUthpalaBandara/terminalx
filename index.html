@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>termina|x</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050805;color:#79ff83}body{font:13px/1.45 Consolas,'Lucida Console','Courier New',monospace}main{padding:16px;max-width:1400px;margin:auto}header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #24552b;padding-bottom:8px;margin-bottom:12px}h1{font-size:20px;line-height:1.1;margin:0;font-weight:700;letter-spacing:0}#visits{font-size:11px;color:#a0ffab}p{margin:0 0 14px}.intro{margin-bottom:14px}#output{white-space:pre-wrap;overflow-wrap:anywhere}.entry{margin:0 0 12px}.echo{color:#b0ffb7}.result{margin-top:4px}.muted{color:#8ebc92}.error{color:#ff9a85}form{display:flex;align-items:baseline;gap:9px;margin-top:8px}label{white-space:nowrap}input{flex:1;min-width:0;background:transparent;color:inherit;border:0;border-bottom:1px solid #24552b;outline:none;font:inherit;caret-color:#79ff83;padding:4px 2px;border-radius:0}input:focus{border-bottom-color:#79ff83}button{font:inherit;background:#102713;color:#79ff83;border:1px solid #397942;padding:4px 10px;cursor:pointer}button:hover,button:focus-visible{background:#204d27}footer{margin-top:20px;color:#66936a;font-size:10px}::selection{background:#79ff83;color:#050805}@media(max-width:480px){form{gap:6px}header{gap:6px}button{padding:4px 7px}} 
+</style></head><body><main>
+<header><h1>termina|x</h1><div id="visits" title="Visits on this browser only">visits: —</div></header>
+<p class="intro">the hacker's password generator. Type generate to create basic password. Type cmds to check other features.</p>
+<div id="output" role="log" aria-live="polite" aria-relevant="additions"></div>
+<form id="terminal" autocomplete="off"><label for="command">&gt;</label><input id="command" name="command" aria-label="Terminal command" spellcheck="false" autocapitalize="off" autocorrect="off" autofocus><button type="submit">Enter</button></form>
+<footer>LOCAL SESSION · visit count is stored in this browser</footer>
+</main><script>
+(()=>{'use strict';
+const output=document.getElementById('output'), input=document.getElementById('command'), form=document.getElementById('terminal');
+const visits=document.getElementById('visits');
+try{const key='terminax_visits';let n=Number(localStorage.getItem(key)||0);if(!Number.isSafeInteger(n)||n<0)n=0;n++;localStorage.setItem(key,String(n));visits.textContent='visits: '+n.toLocaleString();window.addEventListener('storage',e=>{if(e.key===key)visits.textContent='visits: '+(e.newValue||'0')});}catch(e){visits.textContent='visits: unavailable';}
+const sets=['ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz','0123456789','!@#$%^&*()-_=+[]{}:,.?'];const pool=sets.join('');
+function rand(n){if(!globalThis.crypto||!crypto.getRandomValues)throw Error('Secure randomness is unavailable in this browser.');const a=new Uint32Array(1),limit=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n;}
+function password(){const chars=sets.map(s=>s[rand(s.length)]);while(chars.length<20)chars.push(pool[rand(pool.length)]);for(let i=chars.length-1;i>0;i--){const j=rand(i+1);[chars[i],chars[j]]=[chars[j],chars[i]];}return chars.join('');}
+function run(raw){const cmd=raw.trim().toLowerCase();if(!cmd)return;if(cmd==='cls'){output.replaceChildren();return;}
+const entry=document.createElement('div');entry.className='entry';const echo=document.createElement('div');echo.className='echo';echo.textContent='> '+raw;entry.appendChild(echo);const result=document.createElement('div');result.className='result';
+try{switch(cmd){case 'generate':result.textContent='Basic Password:\n'+password();break;case 'cmd':case 'cmds':result.textContent='Commands list:\n  generate   - Generate a strong basic password\n  glist      - Generate a list of 100 passwords\n  cls        - Clear the terminal screen\n  rabbithole - Future development\n  cmds       - Show this command list';break;case 'glist':{const lines=['Password List:'];for(let i=1;i<=100;i++)lines.push(String(i).padStart(3,'0')+'  '+password());result.textContent=lines.join('\n');break;}case 'rabbithole':result.textContent='[RABBITHOLE] Future development. We\'ll see you soon.';break;default:result.classList.add('error');result.textContent='Command not found. Type cmds to see available commands.';}}catch(e){result.classList.add('error');result.textContent='[ERROR] '+e.message;}
+entry.appendChild(result);output.appendChild(entry);form.scrollIntoView({block:'nearest'});}
+const history=[];let pos=0;form.addEventListener('submit',e=>{e.preventDefault();const value=input.value;if(value.trim()){history.push(value);pos=history.length;run(value);}input.value='';input.focus();});input.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){e.preventDefault();if(pos>0)pos--;input.value=history[pos]||'';}else if(e.key==='ArrowDown'){e.preventDefault();if(pos<history.length)pos++;input.value=history[pos]||'';}});
+})();
+</script></body></html>
